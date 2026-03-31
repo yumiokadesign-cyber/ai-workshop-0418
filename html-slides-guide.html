@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTMLスライドの作り方ガイド</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Design Tokens ===== */
+    :root {
+      --color-bg: #FDF6EE;
+      --color-bg-alt: #FFF9F2;
+      --color-text: #2D2D2D;
+      --color-text-light: #6B6B6B;
+      --color-pink: #FF6B9D;
+      --color-pink-light: rgba(255, 107, 157, 0.2);
+      --color-pink-marker: rgba(255, 107, 157, 0.35);
+      --color-white: #FFFFFF;
+      --font-main: 'Noto Sans JP', sans-serif;
+      --font-handwritten: 'Caveat', cursive;
+      --slide-width: 100vw;
+      --slide-height: 100vh;
+    }
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.6;
+    }
+
+    /* ===== Slide Container ===== */
+    .slides-wrapper {
+      display: flex;
+      width: calc(var(--slide-width) * 13);
+      height: var(--slide-height);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide {
+      width: var(--slide-width);
+      height: var(--slide-height);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide-inner {
+      max-width: 1100px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .slide.active .slide-inner {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== Typography ===== */
+    .slide-title {
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-subtitle {
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--color-text-light);
+      margin-bottom: 40px;
+      line-height: 1.8;
+    }
+
+    .slide-body {
+      font-size: 20px;
+      line-height: 2;
+    }
+
+    /* ===== Pink Marker Underline ===== */
+    .marker {
+      background: linear-gradient(transparent 60%, var(--color-pink-marker) 60%);
+      padding: 0 4px;
+    }
+
+    .marker-full {
+      background: var(--color-pink-marker);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* ===== Handwritten Accent ===== */
+    .handwritten {
+      font-family: var(--font-handwritten);
+      color: var(--color-pink);
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .handwritten-large {
+      font-family: var(--font-handwritten);
+      color: var(--color-pink);
+      font-size: 52px;
+      font-weight: 700;
+    }
+
+    .handwritten-small {
+      font-family: var(--font-handwritten);
+      color: var(--color-pink);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    /* ===== Hero Slide ===== */
+    .hero-slide {
+      text-align: center;
+      background: var(--color-bg);
+    }
+
+    .hero-slide .slide-title {
+      font-size: 56px;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--color-pink);
+      color: var(--color-white);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 24px;
+      border-radius: 50px;
+      margin-bottom: 32px;
+      letter-spacing: 0.1em;
+    }
+
+    /* ===== Cards ===== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .card {
+      background: var(--color-white);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .card-text {
+      font-size: 15px;
+      color: var(--color-text-light);
+      line-height: 1.8;
+    }
+
+    /* ===== Comparison Table ===== */
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 32px;
+    }
+
+    .comparison-col {
+      background: var(--color-white);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .comparison-col.highlight {
+      border: 3px solid var(--color-pink);
+    }
+
+    .comparison-header {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .comparison-list {
+      list-style: none;
+      font-size: 17px;
+    }
+
+    .comparison-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comparison-list li:last-child {
+      border-bottom: none;
+    }
+
+    /* ===== Steps ===== */
+    .steps {
+      display: flex;
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .step {
+      flex: 1;
+      background: var(--color-white);
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+      position: relative;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background: var(--color-pink);
+      color: var(--color-white);
+      font-size: 22px;
+      font-weight: 900;
+      border-radius: 50%;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .step-text {
+      font-size: 15px;
+      color: var(--color-text-light);
+      line-height: 1.8;
+    }
+
+    .step-arrow {
+      position: absolute;
+      right: -18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 24px;
+      color: var(--color-pink);
+      z-index: 1;
+      animation: arrowBounce 1.5s ease-in-out infinite;
+    }
+
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(-50%) translateX(0); }
+      50% { transform: translateY(-50%) translateX(6px); }
+    }
+
+    /* ===== Animation Demo ===== */
+    .demo-area {
+      background: var(--color-white);
+      border-radius: 20px;
+      padding: 48px;
+      margin-top: 32px;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+      position: relative;
+    }
+
+    .demo-label {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 13px;
+      color: var(--color-pink);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    /* Arrow Animation Demo */
+    .arrow-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .flow-box {
+      background: var(--color-bg);
+      border-radius: 12px;
+      padding: 20px 28px;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      min-width: 140px;
+    }
+
+    .flow-arrow {
+      font-size: 28px;
+      color: var(--color-pink);
+      animation: flowArrow 1.2s ease-in-out infinite;
+    }
+
+    @keyframes flowArrow {
+      0%, 100% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(8px); opacity: 1; }
+    }
+
+    /* Counter Animation */
+    .counter-demo {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 20px;
+    }
+
+    .counter-item {
+      text-align: center;
+    }
+
+    .counter-number {
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--color-pink);
+    }
+
+    .counter-label {
+      font-size: 15px;
+      color: var(--color-text-light);
+      margin-top: 4px;
+    }
+
+    /* ===== Diagram Demo ===== */
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 32px;
+    }
+
+    .diagram-box {
+      background: var(--color-white);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .diagram-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Simple Chart */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      height: 160px;
+      padding-top: 20px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 8px 8px 0 0;
+      position: relative;
+      transition: height 1s ease;
+    }
+
+    .slide.active .bar { animation: barGrow 1s ease forwards; }
+
+    .bar-1 { background: var(--color-pink-light); height: 0; animation-delay: 0.2s; }
+    .bar-2 { background: var(--color-pink-marker); height: 0; animation-delay: 0.4s; }
+    .bar-3 { background: var(--color-pink); height: 0; animation-delay: 0.6s; }
+    .bar-4 { background: var(--color-pink); height: 0; animation-delay: 0.8s; }
+
+    @keyframes barGrow {
+      to { height: var(--bar-height); }
+    }
+
+    .bar-label {
+      position: absolute;
+      bottom: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: var(--color-text-light);
+      white-space: nowrap;
+    }
+
+    /* Pie-like visual */
+    .pie-visual {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pie-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      padding: 8px 16px;
+      background: var(--color-bg);
+      border-radius: 50px;
+    }
+
+    .pie-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    /* ===== Photo Grid ===== */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .photo-item {
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      position: relative;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .photo-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .photo-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.5));
+      color: var(--color-white);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* ===== Slide Types Showcase ===== */
+    .type-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 32px;
+    }
+
+    .type-card {
+      background: var(--color-white);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .type-preview {
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .type-preview-horizontal {
+      background: var(--color-bg-alt);
+    }
+
+    .type-preview-vertical {
+      background: var(--color-bg-alt);
+    }
+
+    .mini-slides {
+      display: flex;
+      gap: 8px;
+      animation: miniSlide 3s ease-in-out infinite;
+    }
+
+    .mini-slide {
+      width: 100px;
+      height: 70px;
+      background: var(--color-white);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--color-text-light);
+    }
+
+    .mini-slide.current {
+      border: 2px solid var(--color-pink);
+    }
+
+    @keyframes miniSlide {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-20px); }
+    }
+
+    .mini-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      animation: miniScroll 3s ease-in-out infinite;
+    }
+
+    .mini-scroll-item {
+      width: 120px;
+      height: 40px;
+      background: var(--color-white);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-text-light);
+    }
+
+    @keyframes miniScroll {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .type-info {
+      padding: 28px;
+    }
+
+    .type-name {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .type-desc {
+      font-size: 15px;
+      color: var(--color-text-light);
+      line-height: 1.8;
+    }
+
+    .type-tag {
+      display: inline-block;
+      background: var(--color-pink-light);
+      color: var(--color-pink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 50px;
+      margin-top: 12px;
+    }
+
+    /* ===== Feature List ===== */
+    .feature-list {
+      margin-top: 24px;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .feature-item:last-child {
+      border-bottom: none;
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--color-pink-light);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .feature-content {
+      flex: 1;
+    }
+
+    .feature-title {
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .feature-desc {
+      font-size: 15px;
+      color: var(--color-text-light);
+      line-height: 1.8;
+    }
+
+    /* ===== Prompt Box ===== */
+    .prompt-box {
+      background: var(--color-white);
+      border-radius: 16px;
+      padding: 32px;
+      margin-top: 32px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+      position: relative;
+    }
+
+    .prompt-label {
+      display: inline-block;
+      background: var(--color-pink);
+      color: var(--color-white);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+
+    .prompt-text {
+      font-size: 17px;
+      line-height: 2;
+      color: var(--color-text);
+      background: var(--color-bg);
+      border-radius: 12px;
+      padding: 24px;
+      font-family: var(--font-main);
+    }
+
+    /* ===== CTA Slide ===== */
+    .cta-slide {
+      text-align: center;
+    }
+
+    .cta-button {
+      display: inline-block;
+      background: var(--color-pink);
+      color: var(--color-white);
+      font-size: 20px;
+      font-weight: 900;
+      padding: 20px 48px;
+      border-radius: 60px;
+      text-decoration: none;
+      margin-top: 32px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 20px rgba(255, 107, 157, 0.3);
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255, 107, 157, 0.4);
+    }
+
+    /* ===== Navigation ===== */
+    .nav-bar {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--color-white);
+      padding: 12px 24px;
+      border-radius: 60px;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+      z-index: 100;
+    }
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--color-pink);
+      color: var(--color-white);
+    }
+
+    .nav-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-bg);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .nav-dot.active {
+      width: 24px;
+      border-radius: 4px;
+      background: var(--color-pink);
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      color: var(--color-text-light);
+      font-weight: 700;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    /* ===== Decorative Elements ===== */
+    .deco-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--color-pink-light);
+      z-index: 0;
+    }
+
+    .deco-dots {
+      position: absolute;
+      z-index: 0;
+      opacity: 0.3;
+    }
+
+    /* ===== Fade-in animations for slide children ===== */
+    .slide.active .fade-up {
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .fade-up:nth-child(1) { animation-delay: 0.1s; }
+    .fade-up:nth-child(2) { animation-delay: 0.2s; }
+    .fade-up:nth-child(3) { animation-delay: 0.3s; }
+    .fade-up:nth-child(4) { animation-delay: 0.4s; }
+    .fade-up:nth-child(5) { animation-delay: 0.5s; }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ===== Photo Modal (Lightbox) ===== */
+    .photo-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .photo-modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .photo-modal {
+      background: var(--color-white);
+      border-radius: 20px;
+      max-width: 640px;
+      width: 90%;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-modal-overlay.open .photo-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .photo-modal-img {
+      width: 100%;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-modal-body {
+      padding: 28px 32px;
+    }
+
+    .photo-modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .photo-modal-desc {
+      font-size: 15px;
+      color: var(--color-text-light);
+      line-height: 1.8;
+    }
+
+    .photo-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--color-white);
+      color: var(--color-text);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s ease;
+      z-index: 201;
+    }
+
+    .photo-modal-close:hover {
+      transform: scale(1.1);
+    }
+
+    .photo-item {
+      cursor: pointer;
+    }
+
+    /* ===== Card Modal ===== */
+    .card-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .card-modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card-modal {
+      background: var(--color-white);
+      border-radius: 20px;
+      max-width: 560px;
+      width: 90%;
+      padding: 40px 36px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .card-modal-overlay.open .card-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .card-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .card-modal-close:hover {
+      transform: scale(1.1);
+    }
+
+    .card-modal-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .card-modal-title {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .card-modal-desc {
+      font-size: 16px;
+      color: var(--color-text-light);
+      line-height: 1.9;
+      margin-bottom: 20px;
+    }
+
+    .card-modal-example {
+      background: var(--color-bg);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .card-modal-example-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-pink);
+      margin-bottom: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    .card-modal-prompt {
+      font-size: 14px;
+      color: var(--color-text);
+      line-height: 1.9;
+      background: var(--color-white);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .card.clickable {
+      cursor: pointer;
+      position: relative;
+    }
+
+    .card.clickable::after {
+      content: 'タップで詳細 →';
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      font-size: 11px;
+      color: var(--color-pink);
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .card.clickable:hover::after {
+      opacity: 1;
+    }
+
+    /* ===== Extra Animation Demos ===== */
+    .anim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    .anim-card {
+      background: var(--color-white);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .anim-card-title {
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 16px;
+      color: var(--color-text);
+    }
+
+    .anim-preview {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Typing animation */
+    .typing-text {
+      font-size: 18px;
+      font-weight: 700;
+      border-right: 2px solid var(--color-pink);
+      white-space: nowrap;
+      overflow: hidden;
+      width: 0;
+    }
+
+    .slide.active .typing-text {
+      animation: typing 2.5s steps(10) 0.5s forwards, blink 0.6s step-end infinite;
+    }
+
+    @keyframes typing {
+      to { width: 10ch; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    /* Pulse animation */
+    .pulse-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--color-pink);
+      position: relative;
+    }
+
+    .slide.active .pulse-circle {
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 157, 0.4); }
+      50% { transform: scale(1.1); box-shadow: 0 0 0 16px rgba(255, 107, 157, 0); }
+    }
+
+    /* Slide-in animation */
+    .slidein-box {
+      background: var(--color-pink-light);
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+
+    .slide.active .slidein-box {
+      animation: slideInLeft 0.6s ease 0.3s forwards;
+    }
+
+    @keyframes slideInLeft {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Bounce animation */
+    .bounce-arrow {
+      font-size: 32px;
+      color: var(--color-pink);
+    }
+
+    .slide.active .bounce-arrow {
+      animation: bounceDown 1s ease infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-16px); }
+      60% { transform: translateY(-8px); }
+    }
+
+    /* Rotate animation */
+    .rotate-icon {
+      font-size: 36px;
+      display: inline-block;
+    }
+
+    .slide.active .rotate-icon {
+      animation: rotateIn 1.2s ease 0.3s forwards;
+    }
+
+    @keyframes rotateIn {
+      0% { transform: rotate(-180deg) scale(0); opacity: 0; }
+      100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    /* Progress bar animation */
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--color-bg);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--color-pink);
+      border-radius: 6px;
+    }
+
+    .slide.active .progress-fill {
+      animation: progressGrow 1.5s ease 0.4s forwards;
+    }
+
+    @keyframes progressGrow {
+      to { width: var(--progress-width, 78%); }
+    }
+
+    @media (max-width: 768px) {
+      .anim-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ===== Keyword Examples Grid ===== */
+    .keyword-section {
+      margin-top: 32px;
+    }
+
+    .keyword-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .keyword-col {
+      background: var(--color-white);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .keyword-col-header {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-pink-marker);
+    }
+
+    .keyword-list {
+      list-style: none;
+      font-size: 15px;
+    }
+
+    .keyword-list li {
+      padding: 7px 0;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.5;
+    }
+
+    .keyword-list li::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--color-pink);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .keyword-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--color-text-light);
+      background: var(--color-bg-alt);
+      padding: 14px 20px;
+      border-radius: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .keyword-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .slide { padding: 40px 24px; }
+      .slide-title { font-size: 32px; }
+      .hero-slide .slide-title { font-size: 36px; }
+      .cards { grid-template-columns: 1fr; }
+      .comparison { grid-template-columns: 1fr; }
+      .steps { flex-direction: column; }
+      .step-arrow { display: none; }
+      .diagram-grid { grid-template-columns: 1fr; }
+      .type-showcase { grid-template-columns: 1fr; }
+      .photo-grid { grid-template-columns: 1fr 1fr; }
+      .counter-demo { gap: 24px; }
+      .handwritten-large { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slides-wrapper" id="slidesWrapper">
+
+    <!-- ===== SLIDE 1: Title ===== -->
+    <div class="slide hero-slide active" data-slide="0">
+      <div class="slide-inner">
+        <div class="deco-circle" style="width: 300px; height: 300px; top: -80px; right: -60px; opacity: 0.4;"></div>
+        <div class="deco-circle" style="width: 160px; height: 160px; bottom: 80px; left: -40px; opacity: 0.3;"></div>
+        <span class="hero-badge">AI WORKSHOP 2026</span>
+        <h1 class="slide-title">
+          <span class="marker">HTMLスライド</span>の作り方
+        </h1>
+        <p class="slide-subtitle">
+          Canvaの次へ。<br>
+          AIと一緒に、自由自在なプレゼン資料を作ろう。
+        </p>
+        <p class="handwritten-large">Let's Create Beautiful Slides!</p>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 2: Why HTML Slides? ===== -->
+    <div class="slide" data-slide="1">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Why HTML Slides?</p>
+        <h2 class="slide-title">なぜ<span class="marker">HTMLスライド</span>なの？</h2>
+        <p class="slide-subtitle">Canvaも素敵。でも、もっと自由に表現できる方法があります。</p>
+        <div class="cards">
+          <div class="card fade-up">
+            <div class="card-icon">✨</div>
+            <div class="card-title">動きがつけられる</div>
+            <div class="card-text">矢印が動く、数字がカウントアップ、ふわっと表示...伝わるアニメーションが自由自在</div>
+          </div>
+          <div class="card fade-up">
+            <div class="card-icon">📊</div>
+            <div class="card-title">図の説明がしやすい</div>
+            <div class="card-text">グラフやフロー図をそのまま動かせるから、複雑な内容も直感的に伝えられる</div>
+          </div>
+          <div class="card fade-up">
+            <div class="card-icon">🎨</div>
+            <div class="card-title">デザインの自由度が高い</div>
+            <div class="card-text">テンプレートの制約なし。あなたのブランドカラーで、思い通りのデザインに</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 3: Canva vs HTML ===== -->
+    <div class="slide" data-slide="2">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Comparison</p>
+        <h2 class="slide-title"><span class="marker">Canva</span> と <span class="marker">HTMLスライド</span></h2>
+        <div class="comparison">
+          <div class="comparison-col">
+            <div class="comparison-header">
+              <span>🎨</span> Canva
+            </div>
+            <ul class="comparison-list">
+              <li><span>✅</span> 直感的なドラッグ&ドロップ</li>
+              <li><span>✅</span> テンプレートが豊富</li>
+              <li><span>✅</span> チームで共同編集</li>
+              <li><span>⚠️</span> アニメーションの種類が限定的</li>
+              <li><span>⚠️</span> テンプレートのデザイン制約</li>
+              <li><span>⚠️</span> オリジナリティが出しにくい</li>
+            </ul>
+          </div>
+          <div class="comparison-col highlight">
+            <div class="comparison-header">
+              <span>💻</span> HTMLスライド
+            </div>
+            <ul class="comparison-list">
+              <li><span>✅</span> 完全にカスタムなデザイン</li>
+              <li><span>✅</span> 自由なアニメーション</li>
+              <li><span>✅</span> インタラクティブな要素</li>
+              <li><span>✅</span> ブランドの世界観を完全再現</li>
+              <li><span>✅</span> AIで爆速で作れる</li>
+              <li><span>✅</span> Web上でそのまま公開できる</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 4: How to Make (Steps) ===== -->
+    <div class="slide" data-slide="3">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">How to Make</p>
+        <h2 class="slide-title">Claude Codeで<span class="marker">3ステップ</span></h2>
+        <p class="slide-subtitle">コードを書く必要はありません。AIに伝えるだけ。</p>
+        <div class="steps">
+          <div class="step fade-up">
+            <div class="step-number">1</div>
+            <div class="step-title">内容を伝える</div>
+            <div class="step-text">「こんな講座のスライドを作って」と、伝えたい内容をAIに共有します</div>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="step fade-up">
+            <div class="step-number">2</div>
+            <div class="step-title">デザインを指定</div>
+            <div class="step-text">「ベージュ背景でピンクのアクセント」など、好みのテイストを伝えます</div>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="step fade-up">
+            <div class="step-number">3</div>
+            <div class="step-title">完成 & 調整</div>
+            <div class="step-text">生成されたスライドを確認して、「もう少し文字を大きく」など調整します</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 5: Prompt Example ===== -->
+    <div class="slide" data-slide="4">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Prompt Tips</p>
+        <h2 class="slide-title">AIへの<span class="marker">伝え方</span>のコツ</h2>
+        <div class="prompt-box fade-up">
+          <span class="prompt-label">プロンプト例</span>
+          <div class="prompt-text">
+            「私のヨガ教室の体験レッスン案内スライドを作ってください。<br><br>
+            ・横スライド形式で10枚程度<br>
+            ・背景はアイボリー、文字はダークブラウン<br>
+            ・アクセントカラーはテラコッタオレンジ<br>
+            ・手書き風の英語を装飾に入れて<br>
+            ・ふわっと表示されるアニメーションをつけて<br>
+            ・仮の写真も入れておいて」
+          </div>
+        </div>
+        <p style="margin-top: 20px; font-size: 16px; color: var(--color-text-light); text-align: center;">
+          <span class="marker-full">ポイント</span>　色・雰囲気・枚数・アニメーション を具体的に伝える
+        </p>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 6: Keyword Examples ===== -->
+    <div class="slide" data-slide="5">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Keyword Examples</p>
+        <h2 class="slide-title">こんな<span class="marker">キーワード</span>で伝えよう</h2>
+        <p class="slide-subtitle">「色・雰囲気・枚数・アニメーション」それぞれの伝え方の例をご紹介します。</p>
+        <div class="keyword-section">
+          <div class="keyword-grid">
+            <div class="keyword-col fade-up">
+              <div class="keyword-col-header">🎨 色の伝え方</div>
+              <ul class="keyword-list">
+                <li>背景はアイボリー、文字はダークブラウン</li>
+                <li>くすみピンクをアクセントに</li>
+                <li>モノトーン（白黒グレー）で統一</li>
+                <li>ネイビー × ゴールドで高級感</li>
+                <li>パステルのラベンダーとミントグリーン</li>
+              </ul>
+            </div>
+            <div class="keyword-col fade-up">
+              <div class="keyword-col-header">✨ 雰囲気の伝え方</div>
+              <ul class="keyword-list">
+                <li>ナチュラルで温かみのある感じ</li>
+                <li>洗練されたミニマルなデザイン</li>
+                <li>手書き風のやわらかいテイスト</li>
+                <li>ポップで元気が出る雰囲気</li>
+                <li>韓国カフェ風のおしゃれな感じ</li>
+              </ul>
+            </div>
+            <div class="keyword-col fade-up">
+              <div class="keyword-col-header">📄 枚数・構成の伝え方</div>
+              <ul class="keyword-list">
+                <li>横スライド形式で10枚程度</li>
+                <li>縦スクロールで1ページにまとめて</li>
+                <li>表紙＋中身5枚＋まとめの7枚</li>
+                <li>Instagram用に正方形で5枚</li>
+                <li>A4タテのPDF配布用で8ページ</li>
+              </ul>
+            </div>
+            <div class="keyword-col fade-up">
+              <div class="keyword-col-header">💫 アニメーションの伝え方</div>
+              <ul class="keyword-list">
+                <li>ふわっと下から表示される感じ</li>
+                <li>矢印が右に動くアニメーション</li>
+                <li>数字がカウントアップする演出</li>
+                <li>グラフの棒が伸びるアニメーション</li>
+                <li>写真にホバーでズームする効果</li>
+              </ul>
+            </div>
+          </div>
+          <div class="keyword-note">
+            💡 <span class="marker">そのまま組み合わせてコピペ</span>するだけで、AIへの指示文が作れます！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 7: Animation Demo ===== -->
+    <div class="slide" data-slide="6">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Animation Magic</p>
+        <h2 class="slide-title"><span class="marker">動き</span>で伝わる力が変わる</h2>
+        <p class="slide-subtitle">HTMLスライドなら、こんなアニメーションが全部できます。</p>
+
+        <!-- Flow Arrow Demo -->
+        <div class="demo-area" style="padding: 28px 36px; margin-top: 20px;">
+          <span class="demo-label">LIVE DEMO</span>
+          <p style="font-size: 15px; font-weight: 700; margin-bottom: 16px; text-align: center;">フローの説明も、動く矢印でわかりやすく</p>
+          <div class="arrow-flow">
+            <div class="flow-box">企画</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">デザイン</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">AIに指示</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box" style="background: var(--color-pink-light); color: var(--color-pink); font-weight: 900;">完成!</div>
+          </div>
+        </div>
+
+        <!-- Animation Catalog -->
+        <div class="anim-grid">
+          <div class="anim-card">
+            <div class="anim-card-title">タイピング風表示</div>
+            <div class="anim-preview">
+              <span class="typing-text">HTMLスライド</span>
+            </div>
+          </div>
+          <div class="anim-card">
+            <div class="anim-card-title">数字カウントアップ</div>
+            <div class="anim-preview">
+              <span class="counter-number" data-target="95" style="font-size: 40px; font-weight: 900; color: var(--color-pink);">0</span>
+              <span style="font-size: 20px; font-weight: 700; color: var(--color-pink); margin-left: 2px;">%</span>
+            </div>
+          </div>
+          <div class="anim-card">
+            <div class="anim-card-title">パルス（脈動）</div>
+            <div class="anim-preview">
+              <div class="pulse-circle"></div>
+            </div>
+          </div>
+          <div class="anim-card">
+            <div class="anim-card-title">横からスライドイン</div>
+            <div class="anim-preview">
+              <div class="slidein-box">ポイント!</div>
+            </div>
+          </div>
+          <div class="anim-card">
+            <div class="anim-card-title">バウンド（跳ねる矢印）</div>
+            <div class="anim-preview">
+              <span class="bounce-arrow">↓</span>
+            </div>
+          </div>
+          <div class="anim-card">
+            <div class="anim-card-title">回転して登場</div>
+            <div class="anim-preview">
+              <span class="rotate-icon">⭐</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 8: Diagram Demo ===== -->
+    <div class="slide" data-slide="7">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Data Visualization</p>
+        <h2 class="slide-title"><span class="marker">図やグラフ</span>もその場で動く</h2>
+        <p class="slide-subtitle">静止画では伝わらない「変化」を、アニメーションで見せられます。</p>
+        <div class="diagram-grid">
+          <div class="diagram-box fade-up">
+            <div class="diagram-title">📊 売上推移イメージ</div>
+            <div class="bar-chart">
+              <div class="bar bar-1" style="--bar-height: 50px;"><span class="bar-label">1月</span></div>
+              <div class="bar bar-2" style="--bar-height: 80px;"><span class="bar-label">2月</span></div>
+              <div class="bar bar-3" style="--bar-height: 120px;"><span class="bar-label">3月</span></div>
+              <div class="bar bar-4" style="--bar-height: 150px;"><span class="bar-label">4月</span></div>
+            </div>
+          </div>
+          <div class="diagram-box fade-up">
+            <div class="diagram-title">🎯 カテゴリ内訳イメージ</div>
+            <div class="pie-visual" style="margin-top: 20px;">
+              <div class="pie-item"><span class="pie-dot" style="background: var(--color-pink);"></span> 個人レッスン 45%</div>
+              <div class="pie-item"><span class="pie-dot" style="background: var(--color-pink-marker);"></span> グループ 30%</div>
+              <div class="pie-item"><span class="pie-dot" style="background: var(--color-pink-light);"></span> オンライン 15%</div>
+              <div class="pie-item"><span class="pie-dot" style="background: var(--color-bg); border: 1px solid #ddd;"></span> その他 10%</div>
+            </div>
+          </div>
+          <div class="diagram-box fade-up" style="grid-column: 1 / -1;">
+            <div class="diagram-title">📈 プログレスバー（達成率の表現）</div>
+            <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 12px;">
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px;"><span style="font-weight: 700;">集客</span><span style="color: var(--color-text-light);">78%</span></div>
+                <div class="progress-track"><div class="progress-fill"></div></div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px;"><span style="font-weight: 700;">リピート率</span><span style="color: var(--color-text-light);">92%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="--progress-width: 92%;"></div></div>
+              </div>
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px;"><span style="font-weight: 700;">満足度</span><span style="color: var(--color-text-light);">96%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="--progress-width: 96%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 9: Design Freedom ===== -->
+    <div class="slide" data-slide="8">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Design Freedom</p>
+        <h2 class="slide-title"><span class="marker">デザインの自由度</span>が段違い</h2>
+        <div class="feature-list">
+          <div class="feature-item fade-up">
+            <div class="feature-icon">🖋</div>
+            <div class="feature-content">
+              <div class="feature-title">手書き風フォントの組み合わせ</div>
+              <div class="feature-desc">Google Fontsから好きなフォントを選んで、<span class="handwritten-small">こんな手書き風の文字</span>も自在に使えます</div>
+            </div>
+          </div>
+          <div class="feature-item fade-up">
+            <div class="feature-icon">🎨</div>
+            <div class="feature-content">
+              <div class="feature-title">ブランドカラーの完全再現</div>
+              <div class="feature-desc">色コードを指定すれば、あなたのブランドカラーを<span class="marker">1px単位で</span>再現できます</div>
+            </div>
+          </div>
+          <div class="feature-item fade-up">
+            <div class="feature-icon">📱</div>
+            <div class="feature-content">
+              <div class="feature-title">スマホでも完璧に表示</div>
+              <div class="feature-desc">レスポンシブ対応で、PCでもスマホでもキレイに表示されるスライドが作れます</div>
+            </div>
+          </div>
+          <div class="feature-item fade-up">
+            <div class="feature-icon">🔗</div>
+            <div class="feature-content">
+              <div class="feature-title">URLで共有・埋め込み</div>
+              <div class="feature-desc">作ったスライドはURLで共有したり、自分のサイトに埋め込むこともできます</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 10: Slide Types ===== -->
+    <div class="slide" data-slide="9">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Slide Types</p>
+        <h2 class="slide-title">2つの<span class="marker">スライド形式</span></h2>
+        <p class="slide-subtitle">用途に合わせて使い分けましょう。</p>
+        <div class="type-showcase">
+          <div class="type-card fade-up">
+            <div class="type-preview type-preview-horizontal">
+              <div class="mini-slides">
+                <div class="mini-slide">Slide 1</div>
+                <div class="mini-slide current">Slide 2</div>
+                <div class="mini-slide">Slide 3</div>
+              </div>
+            </div>
+            <div class="type-info">
+              <div class="type-name">横スライド</div>
+              <div class="type-desc">プレゼン発表や講座の登壇に最適。左右にめくる、おなじみのスタイル。</div>
+              <span class="type-tag">プレゼン・講座向け</span>
+            </div>
+          </div>
+          <div class="type-card fade-up">
+            <div class="type-preview type-preview-vertical">
+              <div class="mini-scroll">
+                <div class="mini-scroll-item">Section 1</div>
+                <div class="mini-scroll-item" style="border-left: 2px solid var(--color-pink);">Section 2</div>
+                <div class="mini-scroll-item">Section 3</div>
+                <div class="mini-scroll-item">Section 4</div>
+              </div>
+            </div>
+            <div class="type-info">
+              <div class="type-name">縦スライド</div>
+              <div class="type-desc">スクロールで読む資料形式。教材やハンドアウト、PDFの配布用に。</div>
+              <span class="type-tag">教材・配布資料向け</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 11: Photo Layout ===== -->
+    <div class="slide" data-slide="10">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Photo Gallery</p>
+        <h2 class="slide-title"><span class="marker">写真</span>も美しくレイアウト</h2>
+        <p class="slide-subtitle">ホバーでズームする写真ギャラリーも、HTMLなら簡単に実現。</p>
+        <div class="photo-grid">
+          <div class="photo-item fade-up"
+               data-modal-img="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&h=750&fit=crop"
+               data-modal-title="ワークショップ風景"
+               data-modal-desc="参加者同士がテーブルを囲んで共同作業する様子。HTMLスライドなら、こうしたイベントの雰囲気を写真と動きで伝えることができます。">
+            <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=450&fit=crop" alt="チームでのワークショップの様子">
+            <div class="photo-caption">ワークショップ風景</div>
+          </div>
+          <div class="photo-item fade-up"
+               data-modal-img="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1200&h=750&fit=crop"
+               data-modal-title="プレゼン発表"
+               data-modal-desc="スライドを使った講座の発表シーン。アニメーション付きのHTMLスライドなら、聴衆の注目を自然に集めることができます。">
+            <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=450&fit=crop" alt="プレゼンテーションをする女性">
+            <div class="photo-caption">プレゼン発表</div>
+          </div>
+          <div class="photo-item fade-up"
+               data-modal-img="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=1200&h=750&fit=crop"
+               data-modal-title="ハンズオン作業"
+               data-modal-desc="PCを使って実際に手を動かすハンズオンの様子。Claude Codeに話しかけながら、自分だけのスライドを作っていきます。">
+            <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=600&h=450&fit=crop" alt="ノートパソコンで作業する様子">
+            <div class="photo-caption">ハンズオン作業</div>
+          </div>
+        </div>
+        <p style="margin-top: 20px; text-align: center; font-size: 15px; color: var(--color-text-light);">
+          ※ ホバーでズーム、<span class="marker">クリックで詳細</span>が表示されます
+        </p>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 12: Use Cases ===== -->
+    <div class="slide" data-slide="11">
+      <div class="slide-inner">
+        <p class="handwritten" style="margin-bottom: 8px;">Ideas for You</p>
+        <h2 class="slide-title">こんなシーンで<span class="marker">活用</span>できます</h2>
+        <p class="slide-subtitle" style="margin-bottom: 8px;">カードをクリックすると、具体的な活用例とプロンプトが見れます。</p>
+        <div class="cards" style="margin-top: 16px;">
+          <div class="card clickable fade-up"
+               data-card-icon="🎓"
+               data-card-title="講座のスライド"
+               data-card-desc="受講生の理解度を上げるために、アニメーション付きのスライドで視覚的にわかりやすく。ステップごとにふわっと表示されるので、説明のテンポもコントロールできます。"
+               data-card-prompt="私のアロマテラピー入門講座のスライドを作ってください。横スライド12枚、背景はオフホワイト、アクセントはラベンダー色、各スライドの要素がふわっと順番に表示されるアニメーション付きで。">
+            <div class="card-icon">🎓</div>
+            <div class="card-title">講座のスライド</div>
+            <div class="card-text">あなたの講座をもっと魅力的に。アニメーション付きで受講生の理解度UP</div>
+          </div>
+          <div class="card clickable fade-up"
+               data-card-icon="📱"
+               data-card-title="SNS用の資料"
+               data-card-desc="Instagramのカルーセル投稿やストーリーズ用の画像を、統一感のあるデザインで量産できます。ブランドカラーやフォントを指定すれば、毎回同じテイストで作れます。"
+               data-card-prompt="Instagram投稿用のカルーセル画像を5枚作ってください。正方形（1080×1080想定）、背景はくすみピンク、文字は白、手書き風の英語をあしらいに入れて。テーマは「朝活のメリット5選」。">
+            <div class="card-icon">📱</div>
+            <div class="card-title">SNS用の資料</div>
+            <div class="card-text">Instagramのカルーセルやストーリーズ用の画像素材としても活用</div>
+          </div>
+          <div class="card clickable fade-up"
+               data-card-icon="💼"
+               data-card-title="サービス紹介"
+               data-card-desc="あなたのサービスの魅力をLP風のページで伝えられます。お客様の声、料金プラン、よくある質問など、必要なセクションを自由に組み合わせられます。"
+               data-card-prompt="私のパーソナルスタイリングサービスの紹介ページを作ってください。縦スクロール形式、ヒーローセクション→3つの特徴→お客様の声→料金プラン→お問い合わせCTAの構成、ベージュ×ゴールドで高級感のあるデザインで。">
+            <div class="card-icon">💼</div>
+            <div class="card-title">サービス紹介</div>
+            <div class="card-text">あなたのサービスの魅力を伝えるプレゼン資料やLP風ページに</div>
+          </div>
+        </div>
+        <div class="cards" style="margin-top: 16px;">
+          <div class="card clickable fade-up"
+               data-card-icon="📝"
+               data-card-title="ワークシート"
+               data-card-desc="受講生が書き込める空欄付きのワークシートや、チェックリスト形式の教材を美しいデザインで作れます。印刷してもWebでもキレイに見えます。"
+               data-card-prompt="ビジネスプラン作成ワークシートを作ってください。A4タテPDF用の縦レイアウト、記入欄つき、セクションは「ターゲット」「提供価値」「収益モデル」「アクションプラン」の4つ、ミントグリーン×グレーのナチュラルなデザインで。">
+            <div class="card-icon">📝</div>
+            <div class="card-title">ワークシート</div>
+            <div class="card-text">受講生に配る教材やワークシートも、見やすく美しいデザインで</div>
+          </div>
+          <div class="card clickable fade-up"
+               data-card-icon="🎁"
+               data-card-title="特典PDF"
+               data-card-desc="LINE登録やメルマガの登録特典として配るPDFを、プロがデザインしたような品質で作れます。表紙から中身まで統一感のあるデザインに。"
+               data-card-prompt="LINE登録特典「初心者のための副業スタートガイド」のPDFを作ってください。表紙＋中身8ページ、背景は薄いクリーム色、見出しはコーラルピンク、アイコン付きのステップ解説形式で、各ページにページ番号を入れて。">
+            <div class="card-icon">🎁</div>
+            <div class="card-title">特典PDF</div>
+            <div class="card-text">LINE登録やメルマガの特典として配るPDFも、プロ品質に</div>
+          </div>
+          <div class="card clickable fade-up"
+               data-card-icon="🌐"
+               data-card-title="Webページ"
+               data-card-desc="HTMLで作るからそのままWebサイトとして公開できます。イベント告知ページやポートフォリオ、プロフィールサイトなど、用途は無限大です。"
+               data-card-prompt="私のヨガ教室の体験レッスン告知ページを作ってください。1ページ完結の縦スクロール、ヒーロー画像→レッスン内容→インストラクター紹介→日程→申込ボタンの構成、ナチュラルで温かみのあるデザイン、ベージュ×テラコッタで。">
+            <div class="card-icon">🌐</div>
+            <div class="card-title">Webページ</div>
+            <div class="card-text">HTMLだからそのままWebサイトとして公開することもできます</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 13: CTA ===== -->
+    <div class="slide cta-slide" data-slide="12">
+      <div class="slide-inner">
+        <div class="deco-circle" style="width: 250px; height: 250px; top: 60px; left: -60px; opacity: 0.3;"></div>
+        <div class="deco-circle" style="width: 180px; height: 180px; bottom: 100px; right: -30px; opacity: 0.4;"></div>
+        <p class="handwritten-large" style="margin-bottom: 16px;">Let's Try!</p>
+        <h2 class="slide-title" style="font-size: 52px;">
+          さあ、<span class="marker">あなただけ</span>の<br>スライドを作ろう
+        </h2>
+        <p class="slide-subtitle" style="font-size: 20px; max-width: 600px; margin: 0 auto 16px;">
+          Claude Codeに話しかけるだけで、<br>
+          こんなスライドが作れます。
+        </p>
+        <p style="font-size: 17px; color: var(--color-text-light);">
+          <span class="marker-full">所要時間</span>　約5〜10分で1つのスライドが完成
+        </p>
+        <a class="cta-button">ハンズオンを始めましょう!</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Photo Modal -->
+  <div class="photo-modal-overlay" id="photoModal">
+    <button class="photo-modal-close" id="modalClose" aria-label="閉じる">✕</button>
+    <div class="photo-modal">
+      <img class="photo-modal-img" id="modalImg" src="" alt="">
+      <div class="photo-modal-body">
+        <div class="photo-modal-title" id="modalTitle"></div>
+        <div class="photo-modal-desc" id="modalDesc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Modal -->
+  <div class="card-modal-overlay" id="cardModal">
+    <div class="card-modal">
+      <button class="card-modal-close" id="cardModalClose" aria-label="閉じる">✕</button>
+      <div class="card-modal-icon" id="cardModalIcon"></div>
+      <div class="card-modal-title" id="cardModalTitle"></div>
+      <div class="card-modal-desc" id="cardModalDesc"></div>
+      <div class="card-modal-example">
+        <div class="card-modal-example-label">AIへの指示文（プロンプト例）</div>
+        <div class="card-modal-prompt" id="cardModalPrompt"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" aria-label="前のスライド">←</button>
+    <div class="nav-dots" id="navDots"></div>
+    <button class="nav-btn" id="nextBtn" aria-label="次のスライド">→</button>
+    <span class="slide-counter" id="slideCounter">1 / 13</span>
+  </div>
+
+  <script>
+    // ===== Slide Navigation =====
+    const wrapper = document.getElementById('slidesWrapper');
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    // Create nav dots
+    const dotsContainer = document.getElementById('navDots');
+    slides.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.className = `nav-dot${i === 0 ? ' active' : ''}`;
+      dot.setAttribute('aria-label', `スライド ${i + 1}`);
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    });
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+
+      wrapper.style.transform = `translateX(-${currentSlide * 100}vw)`;
+
+      // Update dots
+      document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentSlide);
+      });
+
+      // Update counter
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+      // Trigger counter animation on slide 7 (Animation Demo)
+      if (currentSlide === 6) {
+        animateCounters();
+      }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (modalOpen || cardModalOpen) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      }
+    });
+
+    // Touch navigation
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) goToSlide(currentSlide + 1);
+        else goToSlide(currentSlide - 1);
+      }
+    });
+
+    // ===== Photo Modal =====
+    const modalOverlay = document.getElementById('photoModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    let modalOpen = false;
+
+    document.querySelectorAll('.photo-item[data-modal-img]').forEach(item => {
+      item.addEventListener('click', () => {
+        modalImg.src = item.dataset.modalImg;
+        modalImg.alt = item.dataset.modalTitle;
+        modalTitle.textContent = item.dataset.modalTitle;
+        modalDesc.textContent = item.dataset.modalDesc;
+        modalOverlay.classList.add('open');
+        modalOpen = true;
+      });
+    });
+
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+      modalOpen = false;
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    // Escape key to close any modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (modalOpen) closeModal();
+        if (cardModalOpen) closeCardModal();
+      }
+    });
+
+    // ===== Card Modal =====
+    const cardModalOverlay = document.getElementById('cardModal');
+    const cardModalIcon = document.getElementById('cardModalIcon');
+    const cardModalTitle = document.getElementById('cardModalTitle');
+    const cardModalDesc = document.getElementById('cardModalDesc');
+    const cardModalPrompt = document.getElementById('cardModalPrompt');
+    let cardModalOpen = false;
+
+    document.querySelectorAll('.card.clickable').forEach(card => {
+      card.addEventListener('click', () => {
+        cardModalIcon.textContent = card.dataset.cardIcon;
+        cardModalTitle.textContent = card.dataset.cardTitle;
+        cardModalDesc.textContent = card.dataset.cardDesc;
+        cardModalPrompt.textContent = card.dataset.cardPrompt;
+        cardModalOverlay.classList.add('open');
+        cardModalOpen = true;
+      });
+    });
+
+    function closeCardModal() {
+      cardModalOverlay.classList.remove('open');
+      cardModalOpen = false;
+    }
+
+    document.getElementById('cardModalClose').addEventListener('click', closeCardModal);
+    cardModalOverlay.addEventListener('click', (e) => {
+      if (e.target === cardModalOverlay) closeCardModal();
+    });
+
+    // ===== Counter Animation =====
+    function animateCounters() {
+      document.querySelectorAll('.counter-number').forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        const duration = 1500;
+        const start = performance.now();
+
+        function update(now) {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          counter.textContent = Math.round(target * eased);
+          if (progress < 1) requestAnimationFrame(update);
+        }
+
+        requestAnimationFrame(update);
+      });
+    }
+  </script>
+
+</body>
+</html>
