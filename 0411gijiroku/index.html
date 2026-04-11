@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI×LP制作ワークショップ 事前打ち合わせ 議事録</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --surface-sub: #f4f2ec;
+    --text-primary: #1a1a1a;
+    --text-secondary: #5f5e5a;
+    --text-tertiary: #888780;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --font-mono: "SF Mono", Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .main-heading {
+    background: var(--surface-sub);
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .main-heading .label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .main-heading h1 {
+    font-size: 26px;
+    font-weight: 500;
+    margin: 0 0 14px;
+  }
+  .main-heading .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .main-heading .meta span.k { color: var(--text-tertiary); }
+  .section-heading {
+    font-size: 19px;
+    font-weight: 500;
+    margin: 2.5rem 0 1rem;
+  }
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.6rem;
+  }
+  .summary-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .summary-row:last-child { margin-bottom: 0; }
+  .summary-row .num { color: var(--text-tertiary); flex-shrink: 0; }
+  .schedule-section { }
+  .schedule-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .schedule-header .label { font-size: 13px; color: var(--text-secondary); }
+  .schedule-header .value { font-size: 14px; font-weight: 500; }
+  .schedule-header .start { margin-left: auto; font-size: 13px; color: var(--text-secondary); }
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px 22px;
+    font-size: 14px;
+  }
+  .schedule-grid .time { color: var(--text-secondary); }
+  .schedule-grid .item-title { font-weight: 500; }
+  .schedule-grid .item-note { color: var(--text-secondary); font-size: 13px; }
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .task-section {
+    border-radius: var(--radius-lg);
+    padding: 1.2rem 1.4rem;
+  }
+  .task-section .assignee-label {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+    opacity: 0.75;
+  }
+  .task-section .assignee-name {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .task-section ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+  .task-section li { margin-bottom: 4px; }
+  .task-funada { background: #EEEDFE; }
+  .task-funada .assignee-label { color: #3C3489; }
+  .task-funada .assignee-name, .task-funada ul { color: #26215C; }
+  .task-okada { background: #E1F5EE; }
+  .task-okada .assignee-label { color: #085041; }
+  .task-okada .assignee-name, .task-okada ul { color: #04342C; }
+  .task-ayaka { background: #FAECE7; }
+  .task-ayaka .assignee-label { color: #712B13; }
+  .task-ayaka .assignee-name, .task-ayaka ul { color: #4A1B0C; }
+  .task-homework {
+    background: #FAEEDA;
+    border-radius: var(--radius-lg);
+    padding: 1.2rem 1.4rem;
+  }
+  .task-homework .assignee-label { font-size: 12px; color: #633806; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .task-homework .assignee-name { font-size: 15px; font-weight: 500; color: #412402; margin-bottom: 12px; }
+  .homework-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 6px 20px;
+    font-size: 13px;
+    color: #412402;
+  }
+  .homework-grid .highlight { color: #854F0B; font-weight: 500; }
+  .points-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .points-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.2rem 1.4rem;
+  }
+  .points-card .subsection-heading {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 0 12px;
+  }
+  .points-card .row {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+  .points-card .row:last-child { margin-bottom: 0; }
+  .points-card .row strong {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .points-card code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface-sub);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .highlight {
+    background: #FCEBEB;
+    border-radius: var(--radius-lg);
+    padding: 1.2rem 1.4rem;
+  }
+  .highlight ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #501313;
+  }
+  footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+  @media (max-width: 600px) {
+    body { padding: 1.25rem 1rem 3rem; }
+    .main-heading { padding: 1.5rem 1.25rem; }
+    .main-heading h1 { font-size: 22px; }
+    .schedule-grid { grid-template-columns: 80px 1fr; gap: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- メインタイトル -->
+  <div class="main-heading">
+    <div class="label">MEETING MINUTES / 議事録</div>
+    <h1>📋 AI×LP制作ワークショップ 事前打ち合わせ</h1>
+    <div class="meta">
+      <div><span class="k">日時　</span>2026年4月11日（土）午前</div>
+      <div><span class="k">参加　</span>岡田 由美 / 船田 かずみ</div>
+      <div><span class="k">本番　</span>2026年4月18日（土）</div>
+    </div>
+  </div>
+
+  <!-- サマリー -->
+  <h2 class="section-heading">⚡ サマリー</h2>
+  <div class="section">
+    <div class="summary-row"><span class="num">01</span><div>4月18日当日のタイムスケジュール（自己紹介〜デザインワーク〜公開〜発表）の全体構成を確定</div></div>
+    <div class="summary-row"><span class="num">02</span><div>事前準備ページの情報整理ルールを再設計（事前準備と当日ページの分離、入力フォーム導線の一本化）</div></div>
+    <div class="summary-row"><span class="num">03</span><div>参加者の大半が初心者・Windowsユーザーのため、高難度工程（GitHub等）は運営側で巻き取り</div></div>
+    <div class="summary-row"><span class="num">04</span><div>事前インストール必須ツールを確定：Claude Code デスクトップ／Typerless／Claude in Chrome</div></div>
+    <div class="summary-row"><span class="num">05</span><div>参考LP・写真素材の事前収集を「最重要宿題」として明確化。素材量が当日の成果物の質を左右</div></div>
+  </div>
+
+  <!-- スケジュール -->
+  <h2 class="section-heading">📅 当日タイムスケジュール</h2>
+  <div class="section schedule-section">
+    <div class="schedule-header">
+      <span class="label">集合</span>
+      <span class="value">本番30分前（運営陣・あやか氏含む）</span>
+      <span class="start">本番開始 10:00</span>
+    </div>
+    <div class="schedule-grid">
+      <div class="time">10:00〜</div>
+      <div><div class="item-title">自己紹介・チーム発表</div><div class="item-note">1人1分縛り・約15〜20分想定</div></div>
+
+      <div class="time">続けて</div>
+      <div><div class="item-title">全体像・ゴール・当日の流れ共有</div><div class="item-note">なぜLPが必要か、事前準備の確認</div></div>
+
+      <div class="time">続けて</div>
+      <div><div class="item-title">Claude Code デスクトップ操作確認</div><div class="item-note">インストール状況チェック／Typerless案内もここで実施</div></div>
+
+      <div class="time">続けて</div>
+      <div><div class="item-title">デザイナー視点のお話</div><div class="item-note">プロ向けのため要点のみ簡潔に</div></div>
+
+      <div class="time">続けて</div>
+      <div><div class="item-title">LP素材集めの説明</div><div class="item-note">「準備9割」「載せない情報を決める勇気」</div></div>
+
+      <div class="time">午前</div>
+      <div><div class="item-title">AI指示によるLPベース作成</div></div>
+
+      <div class="time">昼休憩</div>
+      <div><div class="item-title">昼食休憩</div><div class="item-note">持参・外食いずれも可</div></div>
+
+      <div class="time">午後</div>
+      <div><div class="item-title">LPブラッシュアップ</div><div class="item-note">デザインサイトを参考に世界観調整</div></div>
+
+      <div class="time">続けて</div>
+      <div><div class="item-title">公開（Vercelデプロイ）</div><div class="item-note">あやか氏がデプロイ担当</div></div>
+
+      <div class="time">続けて</div>
+      <div><div class="item-title">成果発表・片付け</div><div class="item-note">リーダーが各グループをまとめてシェア</div></div>
+    </div>
+  </div>
+
+  <!-- ネクストアクション -->
+  <h2 class="section-heading">🎯 ネクストアクション</h2>
+  <div class="task-grid">
+    <div class="task-section task-funada">
+      <div class="assignee-label">ASSIGNEE</div>
+      <div class="assignee-name">船田さん</div>
+      <ul>
+        <li>事前準備ページ構成修正：「当日に備える」をステップ3へ繰り上げ</li>
+        <li>ステップ2内に個人入力ページを配置し導線を一本化</li>
+        <li>GitHub関連項目を事前準備から削除し当日工程に移動</li>
+        <li>便利ツール紹介をデスクトップアプリ操作方法に統合</li>
+        <li>Claude in Chrome のインストール案内を追加</li>
+        <li>Opus/Sonnet/Haikuのモデル選択説明に差し替え</li>
+        <li>「AIに指示する」ページを骨組み→世界観→装飾の3ステップへ改訂</li>
+        <li>事前準備ページと当日ページの分離</li>
+        <li>打ち上げ未反応メンバーへの個別フォローアップ</li>
+      </ul>
+    </div>
+
+    <div class="task-section task-okada">
+      <div class="assignee-label">ASSIGNEE</div>
+      <div class="assignee-name">岡田さん</div>
+      <ul>
+        <li>参加者統一背景画像（サイバー系／AIワークショップ仕様）の作成</li>
+        <li>事前準備ページ細部（文字サイズ・視認性）の最終チェックと修正依頼</li>
+        <li>当日グループリーダーサポート</li>
+        <li>初心者メンバー（アリエル氏ほか）のフォロー準備</li>
+      </ul>
+    </div>
+
+    <div class="task-section task-ayaka">
+      <div class="assignee-label">ASSIGNEE</div>
+      <div class="assignee-name">あやか氏（依頼事項）</div>
+      <ul>
+        <li>修正後事前準備ページのVercelデプロイ</li>
+        <li>当日：参加者成果物のデプロイ対応</li>
+        <li>当日30分前集合</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="task-homework">
+    <div class="assignee-label">ASSIGNEE</div>
+    <div class="assignee-name">参加者の宿題（要アナウンス）</div>
+    <div class="homework-grid">
+      <div>・Claude Code デスクトップアプリ</div>
+      <div>・Typerless（音声入力ツール）</div>
+      <div>・Claude in Chrome 拡張機能</div>
+      <div>・参考LPのピックアップ<span class="highlight">（最重要）</span></div>
+      <div>・ファーストビュー用写真素材</div>
+      <div>・LP掲載情報の入力フォーム登録</div>
+    </div>
+  </div>
+
+  <!-- 重要ポイント -->
+  <h2 class="section-heading">🎯 重要ポイント</h2>
+  <div class="points-grid">
+    <div class="points-card">
+      <h3 class="subsection-heading">技術面</h3>
+      <div class="row"><strong>AIモデル選択</strong>　Opus推奨。Sonnet/Haikuも選択可能</div>
+      <div class="row"><strong>作業フォルダ運用</strong>　デスクトップ直下に<code>ClaudeCode</code>フォルダを作り案件別サブフォルダで管理</div>
+      <div class="row"><strong>権限確認</strong>　フォルダ単位なら安全。PC全体権限は危険</div>
+      <div class="row"><strong>音声入力</strong>　Typerlessで大幅効率化、当日も使用OK</div>
+      <div class="row"><strong>デプロイ</strong>　Vercel使用、あやか氏が集約対応</div>
+    </div>
+
+    <div class="points-card">
+      <h3 class="subsection-heading">運用面</h3>
+      <div class="row"><strong>参加者レベル</strong>　上級者と初心者が混在、進行は初心者に合わせる</div>
+      <div class="row"><strong>リーダー制</strong>　あゆみん氏・エビちゃん氏・ゾエ氏の3名</div>
+      <div class="row"><strong>素材不足リスク</strong>　参考LP・写真が不足すると成果物の質が低下</div>
+      <div class="row"><strong>初心者配慮</strong>　英語キーワードよりも「参考LP読込→世界観→装飾」の流れに統一</div>
+    </div>
+
+    <div class="points-card">
+      <h3 class="subsection-heading">期待効果</h3>
+      <div class="row">参加者がワンデイで自身のLPを公開まで到達</div>
+      <div class="row">Claude Codeを使った制作フローの体得</div>
+      <div class="row">参加者同士のネットワーキングと相互学習</div>
+    </div>
+  </div>
+
+  <!-- 要確認事項 -->
+  <h2 class="section-heading">⚠️ 要確認事項</h2>
+  <div class="highlight">
+    <ul>
+      <li>あやか氏の事前準備ページ修正作業完了タイミングと当日集合時間の最終調整</li>
+      <li>初心者参加者の参考LP探索サポート方法の詳細</li>
+      <li>打ち上げ参加者の最終確定（一部メンバーの反応待ち）</li>
+    </ul>
+  </div>
+
+  <footer>AI×LP制作ワークショップ事前打ち合わせ議事録 ・ 弓岡デザイン / YumiOkaDesign</footer>
+</div>
+</body>
+</html>
